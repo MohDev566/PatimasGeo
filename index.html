@@ -50,6 +50,9 @@ td.g{background:#3a2e08;color:var(--gold)}
 [hidden]{display:none!important}
 
 /* ===== JUICE LAYER ===== */
+.sl{min-width:220px;flex:1}.sl h3 b{color:var(--ac);font-size:1rem;margin-left:8px;letter-spacing:0;text-transform:none}
+input[type=range]{width:100%;height:30px;accent-color:#a78bfa;cursor:pointer}
+.opt .fl{max-width:100%;height:auto}
 :root{--ac2:#a78bfa;--glow:#38bdf8}
 body{background:radial-gradient(900px 500px at 15% -10%,#1b2f5c55,transparent),radial-gradient(800px 500px at 100% 0,#4c1d9544,transparent),var(--bg);background-attachment:fixed;min-height:100vh;font-weight:500}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(circle at 50% 30%,#000,transparent 75%);-webkit-mask-image:radial-gradient(circle at 50% 30%,#000,transparent 75%)}
@@ -332,7 +335,7 @@ const fmt=ms=>{const s=ms/1000|0;return (s/60|0)+':'+String(s%60).padStart(2,'0'
 const pool=k=>C.filter(x=>k=='all'||x.c==k);
 const emo=c=>c.iso=='xk'?'🇽🇰':[...c.iso.toUpperCase()].map(ch=>String.fromCodePoint(127397+ch.charCodeAt(0))).join('');
 const flag=(c,w=320)=>`<img class="fl" alt="" src="https://flagcdn.com/w${w}/${c.iso}.png" onerror="this.outerHTML='<span class=fb>${emo(c)}</span>'">`;
-let cfg={r:'all',m:'ff',i:'mc',ru:'sd'},S=null,tmr=null;
+let cfg=Object.assign({r:'all',m:'ff',i:'mc',n:4,lv:1},ls.g('w198|cfg')||{}),S=null,tmr=null;
 function show(id){['menu','game','end'].forEach(x=>$(x).hidden=x!=id);scrollTo(0,0)}
 
 /* ---------- Map ---------- */
@@ -371,16 +374,18 @@ function menu(){
  <h3>Region</h3><div class="chips">${REG.map(([k,n])=>chip('r',k,cfg.r,n+(k=='all'?' (198)':` (${pool(k).length})`))).join('')}</div>
  <h3>Mode</h3><div class="chips">${Object.entries(M).map(([k,v])=>chip('m',k,cfg.m,v.n)).join('')}</div>
  <div class="row"><div><h3>Input style</h3><div class="chips">${chip('i','mc',cfg.i,'Multiple choice')}${chip('i','ty',cfg.i,'Type answer')}</div></div>
- <div><h3>Rules</h3><div class="chips">${chip('ru','sd',cfg.ru,'Sudden death')}${chip('ru','l3',cfg.ru,'3 lives')}</div></div></div>
+ <div class="sl"><h3>Lives <b id="lvv">${cfg.lv==1?'Sudden death':cfg.lv+' lives'}</b></h3><input type="range" id="lv" min="1" max="10" value="${cfg.lv}"></div></div>
+ <div class="sl" style="margin-top:4px"><h3>Answer choices <b id="onv">${cfg.n} choices</b></h3><input type="range" id="on" min="2" max="20" value="${cfg.n}"><div class="mut" style="font-size:.8rem">Applies to multiple choice and flag pickers. Records for non-standard choice counts are saved separately.</div></div>
  <button class="go" id="go">Start run · ${pool(cfg.r).length} countries</button>
  <h3>Trophy grid (best across input styles · 👑 = perfect)</h3>
  <div style="overflow-x:auto"><table><tr><th></th>${Object.values(M).map(v=>`<th>${v.t}</th>`).join('')}</tr>${REG.map(([k,n])=>`<tr><th>${n}</th>${Object.keys(M).map(m=>cell(k,m)).join('')}</tr>`).join('')}</table></div>`;
 }
-$('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(b.id=='go')return begin(pool(cfg.r),false);for(const k of['r','m','i','ru'])if(d[k]){cfg[k]=d[k];menu()}});
+$('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(b.id=='go')return begin(pool(cfg.r),false);for(const k of['r','m','i'])if(d[k]){cfg[k]=d[k];ls.s('w198|cfg',cfg);menu()}});
+$('menu').addEventListener('input',e=>{const t=e.target,v=+t.value;if(t.id=='lv'){cfg.lv=v;$('lvv').textContent=v==1?'Sudden death':v+' lives'}else if(t.id=='on'){cfg.n=v;$('onv').textContent=v+' choices'}else return;ls.s('w198|cfg',cfg);FX.ok(Math.min(9,v>>1))});
 
 /* ---------- Game ---------- */
 function begin(pl,prac){
- S={q:sh(pl),i:0,step:0,score:0,streak:0,bst:0,cok:1,miss:[],lives:cfg.ru=='sd'?1:3,max:cfg.ru=='sd'?1:3,t0:Date.now(),prac,key:`w198|${cfg.r}|${cfg.m}|${cfg.i}`,lock:0,tok:0};
+ S={q:sh(pl),i:0,step:0,score:0,streak:0,bst:0,cok:1,miss:[],lives:cfg.lv,max:cfg.lv,t0:Date.now(),prac,key:`w198|${cfg.r}|${cfg.m}|${cfg.i}`+(cfg.n!=4&&M[cfg.m].s.some(([f,t])=>t=='flag'||(cfg.i=='mc'&&t!='map'))?'|n'+cfg.n:''),lock:0,tok:0};
  S.pb=prac?null:ls.g(S.key);
  show('game');clearInterval(tmr);tmr=setInterval(()=>{const e=$('tm');if(e)e.textContent=fmt(Date.now()-S.t0)},250);
  renderQ();
@@ -388,7 +393,7 @@ function begin(pl,prac){
 function hud(){const pf=$('pfill');if(pf)pf.style.width=(S.i/S.q.length*100)+'%';$('game').dataset.heat=Math.min(3,S.streak/5|0);
  $('hud').innerHTML=`<span>Progress <b>${Math.min(S.i+1,S.q.length)} / ${S.q.length}</b></span><span>Streak <b class="stk s${Math.min(4,S.streak/5|0)}">🔥${S.streak}</b></span><span>Personal best <b>${S.pb?S.pb.s+' · 🔥'+S.pb.k:'—'}</b></span><span>⏱ <b id="tm">${fmt(Date.now()-S.t0)}</b></span><span>${hearts()}</span><button class="sm" id="quit">✕ Menu</button>`;
 }
-function mcOpts(c,t){const g=x=>t=='name'?x.name:t=='cap'?x.cap:x.iso;return sh([c,...sh(C.filter(x=>x.c==c.c&&x.iso!=c.iso&&g(x)!=g(c))).slice(0,3)])}
+function mcOpts(c,t){const g=x=>t=='name'?x.name:t=='cap'?x.cap:x.iso,seen=new Set([g(c)]),n=Math.min(cfg.n,C.length),pick=a=>sh(a).filter(x=>x.iso!=c.iso&&!seen.has(g(x))&&seen.add(g(x)));const same=pick(C.filter(x=>x.c==c.c)),rest=pick(C.filter(x=>x.c!=c.c));return sh([c,...same.concat(rest).slice(0,n-1)])}
 function renderQ(){
  const c=S.q[S.i],st=M[cfg.m].s[S.step],[f,t]=st;S.lock=0;S.cur=c;S.cs=st;hud();
  const p=f=='flag'?flag(c):f=='name'?`<div class="big">${c.name}</div>`:f=='cap'?`<div class="big">${c.cap}</div><div class="mut">is the capital of…</div>`:`<div class="big">📍 Highlighted country</div>`;
@@ -397,9 +402,9 @@ function renderQ(){
  else if(t=='flag')a=mcOpts(c,'flag').map((x,i)=>`<button class="opt" data-o="${x.iso}">${i+1}. ${flag(x,160)}</button>`).join('');
  else if(cfg.i=='mc')a=mcOpts(c,t).map((x,i)=>`<button class="opt" data-o="${x.iso}">${i+1}. ${t=='name'?x.name:x.cap}</button>`).join('');
  else a=`<div class="ti"><input id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the ${t=='name'?'country':'capital'}…"><button class="chip" id="sub">Submit</button></div>`;
- const tri=cfg.m=='tri'?`Step ${S.step+1}/3 · `:'';
+ const gs=cfg.n>4&&(t=='flag'||cfg.i=='mc')?`grid-template-columns:repeat(auto-fit,minmax(${t=='flag'?'120px':'150px'},1fr))`:'';const tri=cfg.m=='tri'?`Step ${S.step+1}/3 · `:'';
  $('stage').className='';
- $('stage').innerHTML=`<div class="step">${tri}${L[t]}</div><div style="margin-top:8px">${p}</div><div class="ans">${a}</div><div id="msg"></div>`;
+ $('stage').innerHTML=`<div class="step">${tri}${L[t]}</div><div style="margin-top:8px">${p}</div><div class="ans" style="${gs}">${a}</div><div id="msg"></div>`;
  const mb=$('mapbox'),useMap=f=='map'||t=='map';mb.classList.toggle('show',useMap);$('tip').style.display='none';
  if(useMap){pins.forEach(x=>x.setAttribute('class','pin'));if(f=='map'){pin(c,'hl');focus(c)}else reset()}
  const ti=$('ti');if(ti)ti.focus();
@@ -426,7 +431,7 @@ $('hud').addEventListener('click',e=>{if(e.target.id=='quit'){clearInterval(tmr)
 addEventListener('keydown',e=>{
  if($('game').hidden||!S)return;
  if(e.key=='Enter'){e.preventDefault();if(S.lock)adv();else if($('ti'))sub()}
- else if(/^[1-4]$/.test(e.key)&&!S.lock&&!$('ti')){const b=document.querySelectorAll('.opt')[+e.key-1];if(b)b.click()}
+ else if(/^[0-9]$/.test(e.key)&&!S.lock&&!$('ti')){const b=document.querySelectorAll('.opt')[(+e.key||10)-1];if(b)b.click()}
 });
 
 /* ---------- End ---------- */
