@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>World 198</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#0b1220;--card:#131c2e;--line:#243049;--tx:#e6edf7;--mut:#8a98b3;--ac:#38bdf8;--ok:#22c55e;--bad:#ef4444;--gold:#fbbf24;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#app{max-width:920px;margin:0 auto;padding:16px}
+h1{font-size:2.2rem;margin:.2em 0}h1 span{color:var(--ac)}h3{margin:18px 0 8px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.sub,.mut{color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;color:inherit;cursor:pointer}
+.chip,.opt,.sm{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 14px}
+.chip:hover,.opt:hover{border-color:var(--ac)}
+.chip.on{background:var(--ac);color:#04121f;border-color:var(--ac);font-weight:600}
+.row{display:flex;gap:32px;flex-wrap:wrap}
+.go{background:var(--ac);color:#04121f;border:0;border-radius:12px;padding:13px 22px;font-weight:700;margin-top:20px}
+table{border-collapse:collapse;width:100%;font-size:.82rem;text-align:center}
+th,td{border:1px solid var(--line);padding:6px 4px}th:first-child{text-align:left;white-space:nowrap}
+td.g{background:#3a2e08;color:var(--gold)}
+#hud{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.9rem;color:var(--mut)}
+#hud b{color:var(--tx)}#hud .sm{margin-left:auto;padding:4px 10px}
+#stage{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.flash-ok{animation:fo .6s}.flash-bad{animation:fb .6s}
+@keyframes fo{0%{box-shadow:0 0 0 0 #22c55e99}100%{box-shadow:0 0 0 18px #22c55e00}}
+@keyframes fb{0%{box-shadow:0 0 0 0 #ef444499}100%{box-shadow:0 0 0 18px #ef444400}}
+.step{color:var(--mut);font-size:.85rem}.big{font-size:2rem;font-weight:700;margin:6px 0}
+.fl{max-width:230px;max-height:150px;border:1px solid var(--line);border-radius:6px}
+.fb{font-size:4.5rem;line-height:1.1}
+.ans{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ans .mut,.ans .ti{grid-column:1/-1}
+.opt{font-size:1rem}.opt .fl{max-width:120px;max-height:80px}.opt .fb{font-size:3rem}
+.opt.ok{background:#14532d;border-color:var(--ok)}.opt.bad{background:#7f1d1d;border-color:var(--bad)}
+.ti{display:flex;gap:8px;justify-content:center}.ti input{flex:1;max-width:360px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0b1220;color:var(--tx)}
+#msg{min-height:1.4em;margin-top:10px}
+#mapbox{display:none;position:relative;margin-top:12px;aspect-ratio:2/1;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#mapbox.show{display:block}
+#mp{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.pin{fill:#7c8db0;opacity:.9;cursor:pointer}.pin:hover{fill:#cfe0ff}
+.pin.hl{fill:var(--gold);stroke:#fff;stroke-width:2px;vector-effect:non-scaling-stroke;animation:pu 1s infinite}
+@keyframes pu{50%{stroke-width:6px}}
+.pin.ok{fill:var(--ok);stroke:#fff;stroke-width:2px;vector-effect:non-scaling-stroke}.pin.bad{fill:var(--bad);stroke:#fff;stroke-width:2px;vector-effect:non-scaling-stroke}
+.mc{position:absolute;right:8px;top:8px;display:flex;gap:6px}.mc button{background:#0b1220cc;border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+#tip{position:absolute;pointer-events:none;background:#000c;padding:3px 8px;border-radius:6px;font-size:.8rem;display:none}
+.miss{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:10px}
+.miss div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;font-size:.85rem}
+.miss .fl{max-height:60px}.miss .fb{font-size:2.6rem}.mini{width:100%;border-radius:6px;margin-top:6px}
+[hidden]{display:none!important}
+
+/* ===== JUICE LAYER ===== */
+:root{--ac2:#a78bfa;--glow:#38bdf8}
+body{background:radial-gradient(900px 500px at 15% -10%,#1b2f5c55,transparent),radial-gradient(800px 500px at 100% 0,#4c1d9544,transparent),var(--bg);background-attachment:fixed;min-height:100vh;font-weight:500}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(circle at 50% 30%,#000,transparent 75%);-webkit-mask-image:radial-gradient(circle at 50% 30%,#000,transparent 75%)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:55;opacity:0;box-shadow:inset 0 0 140px 30px #ef4444}
+#vig.on{animation:vg .5s}@keyframes vg{0%{opacity:.55}100%{opacity:0}}
+#snd{position:fixed;right:12px;bottom:12px;z-index:70;width:42px;height:42px;border-radius:50%;background:#131c2ecc;border:1px solid var(--line);font-size:1.1rem;backdrop-filter:blur(6px)}
+#app{position:relative}#app.shake{animation:shk .4s}
+@keyframes shk{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+h1{font-size:2.8rem;font-weight:900;letter-spacing:-.03em}
+h1 span{background:linear-gradient(90deg,#38bdf8,#a78bfa,#f0abfc,#38bdf8);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 5s linear infinite}
+@keyframes shim{to{background-position:-250% 0}}
+.intro>*{animation:rise .55s cubic-bezier(.2,.9,.3,1.2) both}.intro>*:nth-child(2){animation-delay:.07s}.intro>*:nth-child(n+3){animation-delay:.14s}.intro>*:nth-child(n+6){animation-delay:.22s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+button{transition:transform .12s,box-shadow .2s,background .2s,border-color .2s;-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled){transform:scale(.95)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
+.chip:hover,.opt:hover{transform:translateY(-2px);box-shadow:0 6px 18px #38bdf833}
+.chip.on{background:linear-gradient(135deg,#38bdf8,#818cf8);box-shadow:0 4px 16px #38bdf866}
+.go{background:linear-gradient(135deg,#38bdf8,#818cf8 60%,#c084fc);box-shadow:0 8px 26px #6366f155;color:#fff;font-size:1.05rem;position:relative;overflow:hidden}
+.go:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 12px 34px #818cf899}
+#go{animation:pls 2.2s ease-in-out infinite}@keyframes pls{50%{box-shadow:0 8px 40px #a78bfacc}}
+#go::after,#again::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#fff6,transparent);transform:skewX(-20deg);animation:swp 3s infinite}
+@keyframes swp{60%,100%{left:130%}}
+td{transition:background .2s}tr:hover td:not(.g){background:#38bdf812}td.g{text-shadow:0 0 10px #fbbf24;animation:gl 2.4s infinite}@keyframes gl{50%{background:#5a4510}}
+#hud{backdrop-filter:blur(8px);background:#131c2ecc;position:relative}
+#hud b{font-variant-numeric:tabular-nums}
+#pbar{height:6px;border-radius:6px;background:#1b2942;margin-top:8px;overflow:hidden}
+#pfill{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#38bdf8,#a78bfa,#f0abfc);transition:width .5s cubic-bezier(.2,.9,.3,1);box-shadow:0 0 12px #a78bfa}
+.stk{display:inline-block;animation:bmp .45s cubic-bezier(.2,2,.4,1)}.stk.s1{color:#fdba74}.stk.s2{color:#fb923c;text-shadow:0 0 10px #fb923c}.stk.s3{color:#f472b6;text-shadow:0 0 14px #f472b6}.stk.s4{color:#c4b5fd;text-shadow:0 0 16px #a78bfa}
+@keyframes bmp{0%{transform:scale(1.8)}100%{transform:scale(1)}}
+.hrt{display:inline-block;color:#fb7185}.hrt.lost{color:var(--mut);animation:brk .6s}
+@keyframes brk{0%{transform:scale(1.6);color:#ef4444}40%{transform:scale(.7) rotate(-20deg)}100%{transform:scale(1)}}
+#stage{background:linear-gradient(160deg,#16213a,#101829);box-shadow:0 10px 40px #0008;position:relative;transition:box-shadow .4s,border-color .4s}
+#game[data-heat="1"] #stage{border-color:#fb923c88;box-shadow:0 0 28px #fb923c33}
+#game[data-heat="2"] #stage{border-color:#f472b6aa;box-shadow:0 0 36px #f472b655}
+#game[data-heat="3"] #stage{border-color:#a78bfa;box-shadow:0 0 46px #a78bfa88;animation:hot 1.6s infinite}
+@keyframes hot{50%{box-shadow:0 0 62px #f0abfcaa}}
+.step{animation:rise .3s both}.big{animation:zin .4s cubic-bezier(.2,1.4,.4,1) both;font-size:2.3rem;letter-spacing:-.02em}
+.fl,.fb{animation:zin .45s cubic-bezier(.2,1.4,.4,1) both;filter:drop-shadow(0 6px 14px #0009)}
+@keyframes zin{from{opacity:0;transform:scale(.8) translateY(8px)}}
+.opt{animation:rise .4s cubic-bezier(.2,1.2,.4,1) both;text-align:center}
+.opt:nth-child(1){animation-delay:.05s}.opt:nth-child(2){animation-delay:.1s}.opt:nth-child(3){animation-delay:.15s}.opt:nth-child(4){animation-delay:.2s}
+.opt.ok{background:linear-gradient(135deg,#14532d,#166534);box-shadow:0 0 26px #22c55e99;animation:okp .5s cubic-bezier(.2,2,.4,1)!important}
+@keyframes okp{40%{transform:scale(1.08)}}
+.opt.bad{animation:shk2 .4s!important}@keyframes shk2{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-3px)}}
+.opt:disabled{opacity:.9}
+#msg b.pop{display:inline-block;font-size:1.25rem;animation:bmp .4s cubic-bezier(.2,2,.4,1) reverse both}
+#msg b.pop{animation:zin .4s cubic-bezier(.2,2,.4,1) both}
+.pin.ok{animation:pinp .6s cubic-bezier(.2,2,.4,1);transform-box:fill-box;transform-origin:center}
+@keyframes pinp{0%{transform:scale(3)}100%{transform:scale(1)}}
+.flt{position:fixed;z-index:65;font-weight:900;font-size:1.4rem;pointer-events:none;text-shadow:0 2px 10px #000a;animation:flt 1s ease-out forwards;transform:translateX(-50%)}
+@keyframes flt{to{transform:translate(-50%,-70px);opacity:0}}
+#ban{position:fixed;left:0;right:0;top:34%;text-align:center;z-index:65;pointer-events:none;font-size:clamp(2rem,9vw,4.4rem);font-weight:900;letter-spacing:-.03em;font-style:italic;background:linear-gradient(90deg,#fbbf24,#f472b6,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 20px #a78bfa88);opacity:0}
+#ban.on{animation:ban 1.1s cubic-bezier(.2,1.4,.4,1)}
+@keyframes ban{0%{opacity:0;transform:scale(.4) rotate(-6deg)}20%{opacity:1;transform:scale(1.15) rotate(2deg)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1) translateY(-20px)}}
+#end h1{font-size:4rem;text-align:center;margin-top:30px}
+#end h1 .crown{display:inline-block;animation:crw 1.4s cubic-bezier(.2,1.6,.4,1) both,flo 3s 1.4s ease-in-out infinite}
+@keyframes crw{from{transform:translateY(-120px) rotate(-30deg) scale(.3);opacity:0}}@keyframes flo{50%{transform:translateY(-8px) rotate(4deg)}}
+#end .sub{text-align:center}#end p[style]{text-align:center;font-weight:800;font-size:1.15rem;animation:zin .5s .6s both;text-shadow:0 0 14px #fbbf2488}
+#end .chips{justify-content:center}.miss div{animation:rise .4s both;transition:transform .2s}.miss div:hover{transform:translateY(-4px) rotate(-.6deg)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#fx{display:none}}
+</style></head><body><canvas id="fx"></canvas><div id="vig"></div><div id="ban"></div><button id="snd" title="Sound">🔊</button><div id="app">
+<div id="menu"></div>
+<div id="game" hidden><div id="hud"></div><div id="pbar"><i id="pfill"></i></div><div id="stage"></div><div id="mapbox"></div></div>
+<div id="end" hidden></div>
+</div>
+<script>
+const RAW=`dz|Algeria|Algiers|f|28|2
+ao|Angola|Luanda|f|-12|18
+bj|Benin|Porto-Novo;Cotonou|f|6.5|2.6
+bw|Botswana|Gaborone|f|-22|24
+bf|Burkina Faso|Ouagadougou|f|12.4|-1.5
+bi|Burundi|Gitega;Bujumbura|f|-3.4|29.9
+cv|Cape Verde;Cabo Verde|Praia|f|14.9|-23.5
+cm|Cameroon|Yaounde;Yaoundé|f|5.7|12.7
+cf|Central African Republic;CAR|Bangui|f|6.6|20.9
+td|Chad|N'Djamena;Ndjamena|f|15|19
+km|Comoros|Moroni|f|-11.7|43.3
+cg|Republic of the Congo;Congo;Congo-Brazzaville|Brazzaville|f|-0.7|15.2
+cd|DR Congo;DRC;Democratic Republic of the Congo;Congo-Kinshasa|Kinshasa|f|-2.9|23.7
+ci|Ivory Coast;Cote d'Ivoire;Côte d'Ivoire|Yamoussoukro;Abidjan|f|7.5|-5.5
+dj|Djibouti|Djibouti|f|11.8|42.6
+eg|Egypt|Cairo|f|26.8|30.8
+gq|Equatorial Guinea|Malabo|f|1.6|10.5
+er|Eritrea|Asmara|f|15.3|39.8
+sz|Eswatini;Swaziland|Mbabane;Lobamba|f|-26.5|31.5
+et|Ethiopia|Addis Ababa|f|9.1|40.5
+ga|Gabon|Libreville|f|-0.8|11.6
+gm|Gambia;The Gambia|Banjul|f|13.4|-15.4
+gh|Ghana|Accra|f|7.9|-1
+gn|Guinea|Conakry|f|10.9|-10.9
+gw|Guinea-Bissau|Bissau|f|12|-15
+ke|Kenya|Nairobi|f|0.2|37.9
+ls|Lesotho|Maseru|f|-29.6|28.2
+lr|Liberia|Monrovia|f|6.4|-9.4
+ly|Libya|Tripoli|f|27|17
+mg|Madagascar|Antananarivo|f|-19.4|46.7
+mw|Malawi|Lilongwe|f|-13.3|34.3
+ml|Mali|Bamako|f|17.6|-4
+mr|Mauritania|Nouakchott|f|20.3|-10.3
+mu|Mauritius|Port Louis|f|-20.3|57.6
+ma|Morocco|Rabat|f|31.8|-6.3
+mz|Mozambique|Maputo|f|-18.7|35.5
+na|Namibia|Windhoek|f|-22|17.1
+ne|Niger|Niamey|f|17.6|8.1
+ng|Nigeria|Abuja|f|9.1|8.7
+rw|Rwanda|Kigali|f|-2|29.9
+st|Sao Tome and Principe;São Tomé and Príncipe|Sao Tome;São Tomé|f|0.2|6.6
+sn|Senegal|Dakar|f|14.5|-14.5
+sc|Seychelles|Victoria|f|-4.7|55.5
+sl|Sierra Leone|Freetown|f|8.5|-11.8
+so|Somalia|Mogadishu|f|5.2|46.2
+za|South Africa|Pretoria;Cape Town;Bloemfontein|f|-29|24.7
+ss|South Sudan|Juba|f|7|30
+sd|Sudan|Khartoum|f|15.5|30
+tz|Tanzania|Dodoma|f|-6.4|34.9
+tg|Togo|Lome;Lomé|f|8.6|0.8
+tn|Tunisia|Tunis|f|34|9
+ug|Uganda|Kampala|f|1.4|32.3
+zm|Zambia|Lusaka|f|-13.1|27.8
+zw|Zimbabwe|Harare|f|-19|29.9
+eh|Western Sahara|Laayoune;El Aaiún|f|24.5|-13
+af|Afghanistan|Kabul|a|33.9|67.7
+am|Armenia|Yerevan|a|40.1|45
+az|Azerbaijan|Baku|a|40.4|47.6
+bh|Bahrain|Manama|a|26.1|50.6
+bd|Bangladesh|Dhaka|a|23.7|90.4
+bt|Bhutan|Thimphu|a|27.5|90.4
+bn|Brunei|Bandar Seri Begawan|a|4.9|114.9
+kh|Cambodia|Phnom Penh|a|12.6|104.9
+cn|China|Beijing|a|35|103
+ge|Georgia|Tbilisi|a|42.3|43.4
+in|India|New Delhi;Delhi|a|22|79
+id|Indonesia|Jakarta|a|-2.5|118
+ir|Iran|Tehran|a|32.4|53.7
+iq|Iraq|Baghdad|a|33.2|43.7
+il|Israel|Jerusalem|a|31|34.8
+jp|Japan|Tokyo|a|36.2|138.3
+jo|Jordan|Amman|a|31.2|36.5
+kz|Kazakhstan|Astana;Nur-Sultan|a|48|67
+kw|Kuwait|Kuwait City|a|29.3|47.5
+kg|Kyrgyzstan|Bishkek|a|41.2|74.8
+la|Laos|Vientiane|a|19.9|102.5
+lb|Lebanon|Beirut|a|33.9|35.9
+my|Malaysia|Kuala Lumpur|a|4.2|102
+mv|Maldives|Male;Malé|a|4.2|73.5
+mn|Mongolia|Ulaanbaatar;Ulan Bator|a|46.9|103.8
+mm|Myanmar;Burma|Naypyidaw;Nay Pyi Taw|a|21.9|96
+np|Nepal|Kathmandu|a|28.4|84.1
+kp|North Korea|Pyongyang|a|40.3|127.5
+om|Oman|Muscat|a|21.5|55.9
+pk|Pakistan|Islamabad|a|30.4|69.3
+ph|Philippines|Manila|a|12.9|121.8
+qa|Qatar|Doha|a|25.3|51.2
+sa|Saudi Arabia|Riyadh|a|24|45
+sg|Singapore|Singapore|a|1.35|103.8
+kr|South Korea|Seoul|a|36.5|127.9
+lk|Sri Lanka|Sri Jayawardenepura Kotte;Colombo|a|7.9|80.8
+sy|Syria|Damascus|a|35|38.5
+tj|Tajikistan|Dushanbe|a|38.9|71.3
+th|Thailand|Bangkok|a|15.9|100.9
+tl|Timor-Leste;East Timor|Dili|a|-8.8|125.7
+tr|Turkey;Türkiye;Turkiye|Ankara|a|39|35.2
+tm|Turkmenistan|Ashgabat|a|39|59.6
+ae|United Arab Emirates;UAE|Abu Dhabi|a|24|54
+uz|Uzbekistan|Tashkent|a|41.4|64.6
+vn|Vietnam|Hanoi|a|14.1|108.3
+ye|Yemen|Sanaa|a|15.6|48.5
+ps|Palestine|Ramallah;Jerusalem|a|32.1|35.3
+tw|Taiwan|Taipei|a|23.7|121
+al|Albania|Tirana|e|41.2|20.2
+ad|Andorra|Andorra la Vella|e|42.5|1.5
+at|Austria|Vienna|e|47.5|14.5
+by|Belarus|Minsk|e|53.7|27.9
+be|Belgium|Brussels|e|50.6|4.5
+ba|Bosnia and Herzegovina;Bosnia|Sarajevo|e|44|17.8
+bg|Bulgaria|Sofia|e|42.7|25.5
+hr|Croatia|Zagreb|e|45.1|15.2
+cy|Cyprus|Nicosia|e|35.1|33.4
+cz|Czechia;Czech Republic|Prague|e|49.8|15.5
+dk|Denmark|Copenhagen|e|56|10
+ee|Estonia|Tallinn|e|58.7|25.5
+fi|Finland|Helsinki|e|64|26
+fr|France|Paris|e|46.6|2.5
+de|Germany|Berlin|e|51|10.4
+gr|Greece|Athens|e|39|22
+hu|Hungary|Budapest|e|47.1|19.5
+is|Iceland|Reykjavik;Reykjavík|e|64.9|-18.5
+ie|Ireland|Dublin|e|53.2|-8
+it|Italy|Rome|e|42.8|12.6
+xk|Kosovo|Pristina;Prishtina|e|42.6|20.9
+lv|Latvia|Riga|e|56.9|24.9
+li|Liechtenstein|Vaduz|e|47.2|9.55
+lt|Lithuania|Vilnius|e|55.3|23.9
+lu|Luxembourg|Luxembourg City;Luxembourg|e|49.8|6.1
+mt|Malta|Valletta|e|35.9|14.4
+md|Moldova|Chisinau;Chișinău|e|47.2|28.4
+mc|Monaco|Monaco|e|43.7|7.4
+me|Montenegro|Podgorica|e|42.7|19.3
+nl|Netherlands;Holland|Amsterdam|e|52.2|5.3
+mk|North Macedonia;Macedonia|Skopje|e|41.6|21.7
+no|Norway|Oslo|e|62|9
+pl|Poland|Warsaw|e|52|19.4
+pt|Portugal|Lisbon|e|39.6|-8
+ro|Romania|Bucharest|e|45.9|25
+ru|Russia|Moscow|e|61|95
+sm|San Marino|San Marino|e|43.9|12.45
+rs|Serbia|Belgrade|e|44|21
+sk|Slovakia|Bratislava|e|48.7|19.7
+si|Slovenia|Ljubljana|e|46.1|14.8
+es|Spain|Madrid|e|40|-3.7
+se|Sweden|Stockholm|e|62|15
+ch|Switzerland|Bern;Berne|e|46.8|8.2
+ua|Ukraine|Kyiv;Kiev|e|49|31.4
+gb|United Kingdom;UK;Britain;Great Britain|London|e|54|-2
+va|Vatican City;Vatican;Holy See|Vatican City;Vatican|e|41.9|12.4
+ag|Antigua and Barbuda|Saint John's;St. John's|n|17.1|-61.8
+bs|Bahamas;The Bahamas|Nassau|n|25|-77.4
+bb|Barbados|Bridgetown|n|13.1|-59.6
+bz|Belize|Belmopan|n|17.2|-88.5
+ca|Canada|Ottawa|n|58|-100
+cr|Costa Rica|San Jose;San José|n|9.9|-84.1
+cu|Cuba|Havana|n|21.5|-79.5
+dm|Dominica|Roseau|n|15.4|-61.4
+do|Dominican Republic|Santo Domingo|n|18.9|-70.5
+sv|El Salvador|San Salvador|n|13.7|-88.9
+gd|Grenada|Saint George's;St. George's|n|12.1|-61.7
+gt|Guatemala|Guatemala City|n|15.5|-90.3
+ht|Haiti|Port-au-Prince|n|19|-72.7
+hn|Honduras|Tegucigalpa|n|14.8|-86.6
+jm|Jamaica|Kingston|n|18.1|-77.3
+mx|Mexico|Mexico City|n|23.6|-102.5
+ni|Nicaragua|Managua|n|12.9|-85.2
+pa|Panama|Panama City|n|8.5|-80.1
+kn|Saint Kitts and Nevis;St Kitts and Nevis|Basseterre|n|17.3|-62.7
+lc|Saint Lucia;St Lucia|Castries|n|13.9|-61
+vc|Saint Vincent and the Grenadines;St Vincent|Kingstown|n|13.2|-61.2
+tt|Trinidad and Tobago|Port of Spain|n|10.4|-61.3
+us|United States;USA;US;United States of America;America|Washington D.C.;Washington;Washington DC|n|39.5|-98.5
+ar|Argentina|Buenos Aires|s|-38|-65
+bo|Bolivia|Sucre;La Paz|s|-16.5|-64.7
+br|Brazil|Brasilia;Brasília|s|-10|-52
+cl|Chile|Santiago|s|-35|-71.5
+co|Colombia|Bogota;Bogotá|s|4.6|-74.1
+ec|Ecuador|Quito|s|-1.4|-78.4
+gy|Guyana|Georgetown|s|4.9|-58.9
+py|Paraguay|Asuncion;Asunción|s|-23.4|-58.4
+pe|Peru|Lima|s|-9.2|-75
+sr|Suriname|Paramaribo|s|4|-56
+uy|Uruguay|Montevideo|s|-32.8|-56
+ve|Venezuela|Caracas|s|7|-66
+au|Australia|Canberra|o|-25.5|134
+fj|Fiji|Suva|o|-17.8|178
+ki|Kiribati|Tarawa;South Tarawa|o|1.4|173
+mh|Marshall Islands|Majuro|o|7.1|171.2
+fm|Micronesia;Federated States of Micronesia|Palikir|o|6.9|158.2
+nr|Nauru|Yaren|o|-0.55|166.9
+nz|New Zealand|Wellington|o|-41|173
+pw|Palau|Ngerulmud;Melekeok|o|7.5|134.6
+pg|Papua New Guinea|Port Moresby|o|-6.3|144
+ws|Samoa|Apia|o|-13.8|-172.1
+sb|Solomon Islands|Honiara|o|-9.6|160.2
+to|Tonga|Nukuʻalofa;Nukualofa|o|-21.2|-175.2
+tv|Tuvalu|Funafuti|o|-8.5|179.2
+vu|Vanuatu|Port Vila|o|-15.4|166.9`;
+const C=RAW.split('\n').map(l=>{const p=l.split('|');return{iso:p[0],name:p[1].split(';')[0],al:p[1].split(';'),cap:p[2].split(';')[0],capal:p[2].split(';'),c:p[3],lat:+p[4],lng:+p[5]}});
+const BY={};C.forEach(c=>BY[c.iso]=c);
+const CN={f:'Africa',a:'Asia',e:'Europe',n:'North America',s:'South America',o:'Oceania'};
+const REG=[['all','All World'],['f','Africa'],['a','Asia'],['e','Europe'],['n','North America'],['s','South America'],['o','Oceania']];
+const M={ff:{n:'Flag → Name',t:'F→N',s:[['flag','name']]},nf:{n:'Name → Flag',t:'N→F',s:[['name','flag']]},cn:{n:'Capital → Name',t:'C→N',s:[['cap','name']]},nc:{n:'Name → Capital',t:'N→C',s:[['name','cap']]},mn:{n:'Map → Name',t:'M→N',s:[['map','name']]},nm:{n:'Name → Map',t:'N→M',s:[['name','map']]},fm:{n:'Flag → Map',t:'F→M',s:[['flag','map']]},mf:{n:'Map → Flag',t:'M→F',s:[['map','flag']]},tri:{n:'Tri-Force: Map → Name + Capital + Flag',t:'Tri',s:[['map','name'],['map','cap'],['map','flag']]}};
+const L={name:'Which country is it?',cap:'What is its capital?',flag:'Pick the matching flag',map:'Click it on the map'};
+const $=id=>document.getElementById(id);
+const sh=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const lev=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]==b[j-1]?0:1));p=t}}return d[b.length]};
+const nz=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’.]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\bthe\b/g,'').replace(/\s+/g,' ').trim();
+const match=(v,list)=>{const t=nz(v);return !!t&&list.some(a=>{const n=nz(a);return n===t||(n.length>=7&&lev(n,t)<=1)})};
+const ls={g:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmt=ms=>{const s=ms/1000|0;return (s/60|0)+':'+String(s%60).padStart(2,'0')};
+const pool=k=>C.filter(x=>k=='all'||x.c==k);
+const emo=c=>c.iso=='xk'?'🇽🇰':[...c.iso.toUpperCase()].map(ch=>String.fromCodePoint(127397+ch.charCodeAt(0))).join('');
+const flag=(c,w=320)=>`<img class="fl" alt="" src="https://flagcdn.com/w${w}/${c.iso}.png" onerror="this.outerHTML='<span class=fb>${emo(c)}</span>'">`;
+let cfg={r:'all',m:'ff',i:'mc',ru:'sd'},S=null,tmr=null;
+function show(id){['menu','game','end'].forEach(x=>$(x).hidden=x!=id);scrollTo(0,0)}
+
+/* ---------- Map ---------- */
+const CONT=[[[-168,66],[-140,70],[-110,72],[-80,73],[-62,60],[-55,50],[-67,44],[-76,35],[-81,25],[-97,26],[-97,18],[-88,16],[-83,9],[-78,8],[-85,12],[-92,15],[-105,20],[-117,32],[-124,40],[-125,49],[-140,60],[-165,60]],[[-55,60],[-20,70],[-20,83],[-60,82],[-73,78]],[[-78,8],[-60,10],[-50,0],[-35,-6],[-40,-22],[-58,-38],[-65,-55],[-74,-50],[-72,-30],[-70,-18],[-81,-5]],[[-10,36],[-9,43],[-2,48],[5,53],[10,57],[5,62],[15,69],[30,71],[60,69],[100,77],[140,72],[180,68],[170,60],[140,52],[130,42],[122,38],[122,30],[110,20],[106,10],[100,13],[100,2],[98,15],[90,22],[80,15],[77,8],[72,20],[58,24],[50,30],[56,26],[43,13],[35,28],[35,36],[27,37],[26,41],[18,40],[12,44],[16,38],[8,44],[0,38]],[[-17,21],[-6,36],[10,37],[32,31],[43,12],[51,12],[40,-15],[35,-25],[20,-35],[12,-17],[9,4],[-8,4],[-17,14]],[[114,-22],[130,-12],[142,-11],[153,-26],[147,-38],[135,-35],[115,-34]]];
+const CP=CONT.map(a=>'M'+a.map(p=>(p[0]+180)+' '+(90-p[1])).join('L')+'Z').join('');
+let vb={x:0,y:0,w:360},raf,drag=null,pins=[],P={};
+const clampv=()=>{vb.x=Math.max(-10,Math.min(370-vb.w,vb.x));vb.y=Math.max(-10,Math.min(190-vb.w/2,vb.y))};
+function apply(){const sv=$('mp');sv.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.w/2}`);const r=1.7*Math.pow(vb.w/360,.6);pins.forEach(p=>p.setAttribute('r',r))}
+function go(x,y,w,t=450){cancelAnimationFrame(raf);const a={...vb},st=performance.now();(function f(n){const p=Math.min(1,(n-st)/t),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;vb={x:a.x+(x-a.x)*e,y:a.y+(y-a.y)*e,w:a.w+(w-a.w)*e};apply();if(p<1)raf=requestAnimationFrame(f)})(st)}
+const focus=c=>go(c.lng+180-60,90-c.lat-30,120);
+const reset=()=>go(0,0,360);
+function pin(c,cls){const e=P[c.iso];e.setAttribute('class','pin '+cls);e.parentNode.appendChild(e)}
+function buildMap(){
+ let g='';for(let i=1;i<12;i++)g+=`M${i*30} 0V180`;for(let i=1;i<6;i++)g+=`M0 ${i*30}H360`;
+ $('mapbox').innerHTML=`<svg id="mp" viewBox="0 0 360 180"><rect x="-40" y="-20" width="440" height="220" fill="#0f1a2e"/><path d="${g}" stroke="#1b2942" stroke-width=".15" fill="none"/><path d="${CP}" fill="#1c2a44" stroke="#2b3d5e" stroke-width=".3"/><g id="pins">${C.map((c,i)=>`<circle class="pin" data-i="${i}" cx="${c.lng+180}" cy="${90-c.lat}" r="1.6"/>`).join('')}</g></svg><div class="mc"><button id="zi">+</button><button id="zo">−</button><button id="zr">Reset zoom</button></div><div id="tip"></div>`;
+ pins=[...document.querySelectorAll('.pin')];pins.forEach(p=>P[C[p.dataset.i].iso]=p);
+ const sv=$('mp');
+ const zoom=(f,e)=>{cancelAnimationFrame(raf);const r=sv.getBoundingClientRect(),px=e?(e.clientX-r.left)/r.width:.5,py=e?(e.clientY-r.top)/r.height:.5,w=Math.max(10,Math.min(360,vb.w*f));vb.x+=px*(vb.w-w);vb.y+=py*(vb.w/2-w/2);vb.w=w;clampv();apply()};
+ sv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?.8:1.25,e)},{passive:false});
+ $('zi').onclick=()=>zoom(.6);$('zo').onclick=()=>zoom(1.6);$('zr').onclick=reset;
+ sv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y,m:0};cancelAnimationFrame(raf)});
+ addEventListener('pointermove',e=>{if(!drag)return;const r=sv.getBoundingClientRect(),k=vb.w/r.width,dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)drag.m=1;if(drag.m){vb.x=drag.vx-dx*k;vb.y=drag.vy-dy*k;clampv();apply()}});
+ addEventListener('pointerup',()=>setTimeout(()=>drag=null,0));
+ sv.addEventListener('click',e=>{if(drag&&drag.m)return;const i=e.target.dataset&&e.target.dataset.i;if(i==null||!S||S.lock||!S.cs||S.cs[1]!='map')return;const x=C[i];ans(x.iso==S.cur.iso,x.iso)});
+ sv.addEventListener('mousemove',e=>{const t=$('tip'),i=e.target.dataset&&e.target.dataset.i;if(i!=null&&S&&S.lock){const r=$('mapbox').getBoundingClientRect();t.textContent=C[i].name;t.style.left=e.clientX-r.left+12+'px';t.style.top=e.clientY-r.top+12+'px';t.style.display='block'}else t.style.display='none'});
+ sv.addEventListener('mouseleave',()=>$('tip').style.display='none');
+}
+const mini=c=>`<svg class="mini" viewBox="0 0 360 180"><rect width="360" height="180" fill="#0f1a2e"/><path d="${CP}" fill="#2a3b5c"/><circle cx="${c.lng+180}" cy="${90-c.lat}" r="7" fill="#fbbf24" stroke="#fff" stroke-width="2"/></svg>`;
+
+/* ---------- Menu ---------- */
+function cell(k,m){const N=pool(k).length;const b=Math.max(...['mc','ty'].map(i=>(ls.g(`w198|${k}|${m}|${i}`)||{s:0}).s));return b==N?'<td class="g">👑</td>':b?`<td>${Math.round(b/N*100)}%</td>`:'<td class="mut">–</td>'}
+function menu(){
+ show('menu');$('menu').classList.toggle('intro',!window._mi);window._mi=1;
+ const chip=(a,v,cur,txt)=>`<button class="chip ${cur==v?'on':''}" data-${a}="${v}">${txt}</button>`;
+ $('menu').innerHTML=`<h1>World <span>198</span></h1><p class="sub">Every flag, capital and location of 198 countries. Can you earn the 👑?</p>
+ <h3>Region</h3><div class="chips">${REG.map(([k,n])=>chip('r',k,cfg.r,n+(k=='all'?' (198)':` (${pool(k).length})`))).join('')}</div>
+ <h3>Mode</h3><div class="chips">${Object.entries(M).map(([k,v])=>chip('m',k,cfg.m,v.n)).join('')}</div>
+ <div class="row"><div><h3>Input style</h3><div class="chips">${chip('i','mc',cfg.i,'Multiple choice')}${chip('i','ty',cfg.i,'Type answer')}</div></div>
+ <div><h3>Rules</h3><div class="chips">${chip('ru','sd',cfg.ru,'Sudden death')}${chip('ru','l3',cfg.ru,'3 lives')}</div></div></div>
+ <button class="go" id="go">Start run · ${pool(cfg.r).length} countries</button>
+ <h3>Trophy grid (best across input styles · 👑 = perfect)</h3>
+ <div style="overflow-x:auto"><table><tr><th></th>${Object.values(M).map(v=>`<th>${v.t}</th>`).join('')}</tr>${REG.map(([k,n])=>`<tr><th>${n}</th>${Object.keys(M).map(m=>cell(k,m)).join('')}</tr>`).join('')}</table></div>`;
+}
+$('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(b.id=='go')return begin(pool(cfg.r),false);for(const k of['r','m','i','ru'])if(d[k]){cfg[k]=d[k];menu()}});
+
+/* ---------- Game ---------- */
+function begin(pl,prac){
+ S={q:sh(pl),i:0,step:0,score:0,streak:0,bst:0,cok:1,miss:[],lives:cfg.ru=='sd'?1:3,max:cfg.ru=='sd'?1:3,t0:Date.now(),prac,key:`w198|${cfg.r}|${cfg.m}|${cfg.i}`,lock:0,tok:0};
+ S.pb=prac?null:ls.g(S.key);
+ show('game');clearInterval(tmr);tmr=setInterval(()=>{const e=$('tm');if(e)e.textContent=fmt(Date.now()-S.t0)},250);
+ renderQ();
+}
+function hud(){const pf=$('pfill');if(pf)pf.style.width=(S.i/S.q.length*100)+'%';$('game').dataset.heat=Math.min(3,S.streak/5|0);
+ $('hud').innerHTML=`<span>Progress <b>${Math.min(S.i+1,S.q.length)} / ${S.q.length}</b></span><span>Streak <b class="stk s${Math.min(4,S.streak/5|0)}">🔥${S.streak}</b></span><span>Personal best <b>${S.pb?S.pb.s+' · 🔥'+S.pb.k:'—'}</b></span><span>⏱ <b id="tm">${fmt(Date.now()-S.t0)}</b></span><span>${hearts()}</span><button class="sm" id="quit">✕ Menu</button>`;
+}
+function mcOpts(c,t){const g=x=>t=='name'?x.name:t=='cap'?x.cap:x.iso;return sh([c,...sh(C.filter(x=>x.c==c.c&&x.iso!=c.iso&&g(x)!=g(c))).slice(0,3)])}
+function renderQ(){
+ const c=S.q[S.i],st=M[cfg.m].s[S.step],[f,t]=st;S.lock=0;S.cur=c;S.cs=st;hud();
+ const p=f=='flag'?flag(c):f=='name'?`<div class="big">${c.name}</div>`:f=='cap'?`<div class="big">${c.cap}</div><div class="mut">is the capital of…</div>`:`<div class="big">📍 Highlighted country</div>`;
+ let a;
+ if(t=='map')a='<div class="mut">Click the country on the map — scroll or use +/− to zoom, drag to pan.</div>';
+ else if(t=='flag')a=mcOpts(c,'flag').map((x,i)=>`<button class="opt" data-o="${x.iso}">${i+1}. ${flag(x,160)}</button>`).join('');
+ else if(cfg.i=='mc')a=mcOpts(c,t).map((x,i)=>`<button class="opt" data-o="${x.iso}">${i+1}. ${t=='name'?x.name:x.cap}</button>`).join('');
+ else a=`<div class="ti"><input id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the ${t=='name'?'country':'capital'}…"><button class="chip" id="sub">Submit</button></div>`;
+ const tri=cfg.m=='tri'?`Step ${S.step+1}/3 · `:'';
+ $('stage').className='';
+ $('stage').innerHTML=`<div class="step">${tri}${L[t]}</div><div style="margin-top:8px">${p}</div><div class="ans">${a}</div><div id="msg"></div>`;
+ const mb=$('mapbox'),useMap=f=='map'||t=='map';mb.classList.toggle('show',useMap);$('tip').style.display='none';
+ if(useMap){pins.forEach(x=>x.setAttribute('class','pin'));if(f=='map'){pin(c,'hl');focus(c)}else reset()}
+ const ti=$('ti');if(ti)ti.focus();
+}
+function ans(ok,chosen){
+ if(S.lock)return;S.lock=1;const c=S.cur,[f,t]=S.cs;
+ document.querySelectorAll('.opt').forEach(b=>{if(b.dataset.o==c.iso)b.classList.add('ok');else if(b.dataset.o==chosen)b.classList.add('bad')});
+ const st=$('stage');void st.offsetWidth;st.className=ok?'flash-ok':'flash-bad';juice(ok);
+ if(t=='map'){pin(c,'ok');if(!ok&&chosen)pin(BY[chosen],'bad');focus(c)}else if(f=='map')pin(c,ok?'ok':'bad');
+ if(ok){$('msg').innerHTML='<b class="pop" style="color:var(--ok)">'+praise()+'</b>';const k=++S.tok;setTimeout(()=>{if(S.tok==k)adv()},650)}
+ else{S.cok=0;S.lives--;S.streak=0;$('msg').innerHTML=`<b style="color:var(--bad)">✗ It was ${c.name}</b> <span class="mut">· capital ${c.cap}</span><br><button class="go" id="nx" style="margin-top:8px">Next ⏎</button>`}
+ hud();
+}
+function adv(){
+ S.tok++;const n=M[cfg.m].s.length;
+ if(S.lives>0&&S.step<n-1){S.step++;renderQ();return}
+ if(S.cok){S.score++;S.streak++;S.bst=Math.max(S.bst,S.streak)}else{S.streak=0;S.miss.push(S.cur)}
+ S.i++;S.step=0;S.cok=1;
+ if(S.lives<=0||S.i>=S.q.length)end();else renderQ();
+}
+function sub(){if(S.lock)return;const v=$('ti').value;if(!v.trim())return;const t=S.cs[1];ans(match(v,t=='name'?S.cur.al:S.cur.capal))}
+$('stage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.o)ans(b.dataset.o==S.cur.iso,b.dataset.o);else if(b.id=='sub')sub();else if(b.id=='nx')adv()});
+$('hud').addEventListener('click',e=>{if(e.target.id=='quit'){clearInterval(tmr);menu()}});
+addEventListener('keydown',e=>{
+ if($('game').hidden||!S)return;
+ if(e.key=='Enter'){e.preventDefault();if(S.lock)adv();else if($('ti'))sub()}
+ else if(/^[1-4]$/.test(e.key)&&!S.lock&&!$('ti')){const b=document.querySelectorAll('.opt')[+e.key-1];if(b)b.click()}
+});
+
+/* ---------- End ---------- */
+function end(){
+ clearInterval(tmr);
+ const t=Date.now()-S.t0,N=S.q.length,done=S.lives>0&&S.i>=N,perf=S.score==N;let nb='',fast='';
+ if(!S.prac){
+  const o=S.pb||{s:0,k:0,t:0},n={s:Math.max(o.s,S.score),k:Math.max(o.k,S.bst),t:o.t};
+  if(S.score>o.s)nb+='🏆 New best score! ';if(S.bst>o.k)nb+='🔥 New best streak! ';
+  if(done&&(!o.t||t<o.t)){n.t=t;nb+='⚡ Fastest time! '}
+  ls.s(S.key,n);fast=n.t?` · Fastest ${fmt(n.t)}`:'';
+ }
+ const ms=S.miss;
+ $('end').innerHTML=`<h1>${perf?'<span class="crown">👑</span> ':''}<span id="cnt">${S.score}</span> / ${N}</h1><p class="sub">${perf?'Perfect run. Every single one!':done?'Run complete.':'Run over.'} Time ${fmt(t)} · Best streak 🔥${S.bst}${fast}</p><p style="color:var(--gold)">${nb}</p>
+ <div class="chips">${ms.length?'<button class="go" id="prac">Practice missed countries ('+ms.length+')</button>':''}<button class="go" id="again" style="background:var(--card);color:var(--tx);border:1px solid var(--line)">Play again</button><button class="go" id="home" style="background:var(--card);color:var(--tx);border:1px solid var(--line)">Menu</button></div>
+ ${ms.length?`<h3>Missed (${ms.length})</h3><div class="miss">${ms.map(c=>`<div>${flag(c,160)}<br><b>${c.name}</b><br><span class="mut">${c.cap} · ${CN[c.c]}</span>${mini(c)}</div>`).join('')}</div>`:''}`;
+ show('end');endFx(perf,N,nb);
+ $('end').onclick=e=>{const id=e.target.id;if(id=='prac')begin(ms,true);else if(id=='again')begin(S.prac?ms:pool(cfg.r),S.prac);else if(id=='home')menu()};
+}
+
+/* ---------- Juice ---------- */
+const FX=(()=>{
+ let ac=null,mute=ls.g('w198|mute')||0;const cv=$('fx'),cx=cv.getContext('2d');let ps=[],run=0;
+ const rs=()=>{cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)};rs();addEventListener('resize',rs);
+ const tone=(f,t0,d,ty='triangle',v=.12)=>{if(mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+t0;o.type=ty;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}};
+ const PEN=[0,2,4,7,9,12,14,16,19,21,24];const nt=i=>523.25*Math.pow(2,PEN[Math.min(i,PEN.length-1)]/12);
+ const loop=()=>{cx.clearRect(0,0,innerWidth,innerHeight);ps=ps.filter(p=>p.l>0);ps.forEach(p=>{p.vy+=.18;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.r+=p.vr;p.l--;cx.save();cx.globalAlpha=Math.min(1,p.l/25);cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;if(p.s)cx.fillRect(-p.z,-p.z/2,p.z*2,p.z);else{cx.beginPath();cx.arc(0,0,p.z/1.5,0,7);cx.fill()}cx.restore()});if(ps.length)requestAnimationFrame(loop);else run=0};
+ const col=['#fbbf24','#38bdf8','#a78bfa','#f472b6','#22c55e','#fff'];
+ return{
+  burst(x,y,n=24,pw=7,cols=col){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(.3+Math.random())*pw;ps.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-pw*.5,r:0,vr:(Math.random()-.5)*.4,z:3+Math.random()*4,s:Math.random()<.6,c:cols[Math.random()*cols.length|0],l:60+Math.random()*40})}if(!run){run=1;requestAnimationFrame(loop)}},
+  rain(n=120){for(let i=0;i<n;i++)setTimeout(()=>this.burst(Math.random()*innerWidth,-10,2,2),i*12)},
+  ok(k){tone(nt(k),0,.18);tone(nt(k+2),.07,.22,'sine',.1)},
+  bad(){tone(180,0,.25,'sawtooth',.1);tone(120,.12,.35,'sawtooth',.1)},
+  fan(){[0,4,7,12,16].forEach((n,i)=>tone(523.25*Math.pow(2,n/12),i*.09,.35,'triangle',.13))},
+  float(t,x,y,c){const e=document.createElement('div');e.className='flt';e.textContent=t;e.style.cssText=`left:${x}px;top:${y}px;color:${c}`;document.body.appendChild(e);setTimeout(()=>e.remove(),1000)},
+  banner(t){const b=$('ban');b.textContent=t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')},
+  shake(){const a=$('app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake');const v=$('vig');v.classList.remove('on');void v.offsetWidth;v.classList.add('on');navigator.vibrate&&navigator.vibrate(60)},
+  tgl(){mute=mute?0:1;ls.s('w198|mute',mute);$('snd').textContent=mute?'🔇':'🔊'},
+  get mute(){return mute}
+ }})();
+$('snd').textContent=FX.mute?'🔇':'🔊';$('snd').onclick=()=>FX.tgl();
+let lp=null;addEventListener('pointerdown',e=>lp={x:e.clientX,y:e.clientY},true);
+const PRAISE=['Correct','Nice','Sharp','Yes','Got it','Spot on','Clean'];
+const praise=()=>'✓ '+PRAISE[Math.random()*PRAISE.length|0]+'!';
+const COMBO={3:'NICE! ×3',5:'HOT STREAK 🔥',10:'ON FIRE!',15:'UNSTOPPABLE',20:'LEGENDARY ⚡',25:'ATLAS MASTER 🌍'};
+function juice(ok){
+ const r=$('stage').getBoundingClientRect(),o=document.querySelector('.opt.ok'),q=o?o.getBoundingClientRect():r;
+ const x=lp&&lp.x?lp.x:q.left+q.width/2,y=lp&&lp.y?lp.y:q.top+q.height/2;lp=null;
+ if(!ok){FX.bad();FX.shake();return}
+ const fin=S.step==M[cfg.m].s.length-1&&S.cok,k=S.streak+(fin?1:0);
+ FX.ok(fin?k:Math.max(0,k));FX.burst(x,y,14+Math.min(k,15)*2,6+Math.min(k,10)*.4);
+ FX.float(fin?'+1':'✓',x,y-20,'#86efac');
+ if(fin&&(COMBO[k]||(k>25&&k%10==0))){FX.banner(COMBO[k]||k+' IN A ROW!');FX.burst(innerWidth/2,innerHeight*.4,70,11);FX.fan();navigator.vibrate&&navigator.vibrate([30,40,30])}
+}
+const hearts=()=>{let h='';for(let i=0;i<S.max;i++)h+=`<span class="hrt${i>=S.lives?' lost':''}">${i<S.lives?'♥':'♡'}</span>`;return h};
+function endFx(perf,N,nb){
+ const e=$('cnt');if(e){const to=S.score,t0=performance.now(),d=Math.min(1400,300+to*30);(function f(n){const p=Math.min(1,(n-t0)/d);e.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)}
+ if(perf){FX.fan();FX.rain(160)}else if(nb){FX.fan();FX.burst(innerWidth/2,innerHeight*.3,80,10)}else if(S.score>0)FX.ok(2)
+}
+buildMap();menu();
+</script></body></html>
